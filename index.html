@@ -1,0 +1,1102 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>台灣勞保年金與舊制退休金試算器</title>
+  <!-- 載入 Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- 載入 Google Fonts Noto Sans TC & Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+TC:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Noto Sans TC"', 'Inter', 'system-ui', '-apple-system', 'sans-serif'],
+          },
+          colors: {
+            navy: {
+              800: '#1e293b',
+              900: '#0f172a',
+            }
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    /* 基礎樣式與列印優化 */
+    body {
+      font-family: "Noto Sans TC", "Inter", system-ui, -apple-system, sans-serif;
+      background-color: #f8fafc;
+      color: #0f172a;
+    }
+    /* 自訂滑桿樣式 */
+    input[type="range"] {
+      accent-color: #059669;
+    }
+    /* 列印模式隱藏非必要操作按鈕 */
+    @media print {
+      .no-print {
+        display: none !important;
+      }
+      body {
+        background-color: #ffffff;
+      }
+      .print-shadow-none {
+        box-shadow: none !important;
+        border: 1px solid #cbd5e1 !important;
+      }
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col antialiased selection:bg-emerald-100 selection:text-emerald-900">
+
+  <!-- 頂部導覽列 -->
+  <header class="bg-navy-900 text-white shadow-md sticky top-0 z-30">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl bg-emerald-600 flex items-center justify-center shadow-inner shrink-0">
+          <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 7h6m0 10v-3m-3 3h.01M9 17h.01M9 14h.01M12 14h.01M15 11h.01M12 11h.01M9 11h.01M7 21h10a2 2 0 002-2V5a2 2 0 00-2-2H7a2 2 0 00-2 2v14a2 2 0 002 2z"></path>
+          </svg>
+        </div>
+        <div>
+          <h1 class="text-lg sm:text-xl font-bold tracking-tight">台灣勞保年金與舊制退休金試算器</h1>
+          <p class="text-xs text-slate-300">依《勞工保險條例》與《勞動基準法》第 55 條精算（純本地運算・資料不外傳）</p>
+        </div>
+      </div>
+
+      <!-- 快捷操作按鈕群 -->
+      <div class="flex flex-wrap items-center gap-2 no-print">
+        <button id="fillExampleBtn" type="button" class="px-3.5 py-2 text-xs sm:text-sm font-semibold rounded-xl bg-emerald-600 hover:bg-emerald-500 active:scale-[0.99] text-white shadow-sm transition flex items-center gap-1.5 cursor-pointer">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"></path>
+          </svg>
+          填入範例試算
+        </button>
+        <button id="clearAllBtn" type="button" class="px-3.5 py-2 text-xs sm:text-sm font-medium rounded-xl bg-white/10 hover:bg-white/20 active:scale-[0.99] text-white border border-white/20 transition flex items-center gap-1.5 cursor-pointer">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path>
+          </svg>
+          清空重設
+        </button>
+        <button id="printBtn" type="button" class="px-3.5 py-2 text-xs sm:text-sm font-medium rounded-xl bg-slate-700 hover:bg-slate-600 active:scale-[0.99] text-slate-100 border border-slate-600 transition flex items-center gap-1.5 cursor-pointer">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"></path>
+          </svg>
+          列印 / 存PDF
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- 主內容區塊 -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8 space-y-6">
+
+    <!-- 頂部 3 張 KPI 核心指標卡片 -->
+    <section class="grid grid-cols-1 md:grid-cols-3 gap-4 sm:gap-5">
+      <!-- KPI 1：法定全額請領年齡 -->
+      <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200/90 print-shadow-none flex flex-col justify-between relative overflow-hidden">
+        <div class="absolute right-0 top-0 w-24 h-24 bg-blue-50 rounded-bl-full -mr-4 -mt-4 pointer-events-none"></div>
+        <div>
+          <span class="text-xs font-semibold uppercase tracking-wider text-slate-500">勞保法定全額請領年齡</span>
+          <div class="mt-2 flex items-baseline gap-2.5">
+            <span id="kpiFullAge" class="text-3xl font-bold text-navy-900">-- 歲</span>
+            <span id="kpiRocYear" class="text-xs font-semibold text-slate-500 bg-slate-100 px-2.5 py-1 rounded-lg">待輸入生日</span>
+          </div>
+        </div>
+        <p id="kpiFullAgeDate" class="mt-3 text-xs text-slate-500 leading-relaxed">
+          請於左側輸入出生年月日，系統自動判定法定全額請領年齡
+        </p>
+      </div>
+
+      <!-- KPI 2：舊制退休金預估總額 -->
+      <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200/90 print-shadow-none flex flex-col justify-between relative overflow-hidden">
+        <div class="absolute right-0 top-0 w-24 h-24 bg-emerald-50 rounded-bl-full -mr-4 -mt-4 pointer-events-none"></div>
+        <div>
+          <span class="text-xs font-semibold uppercase tracking-wider text-slate-500">舊制退休金預估總額（一次領）</span>
+          <div class="mt-2 flex items-baseline gap-2">
+            <span id="kpiOldPensionAmount" class="text-3xl font-bold text-emerald-700">-- 元</span>
+          </div>
+        </div>
+        <p id="kpiOldPensionDetail" class="mt-3 text-xs text-slate-500 leading-relaxed">
+          請輸入到職日與退休時平均月薪，計算 2005/07/01 前保留年資
+        </p>
+      </div>
+
+      <!-- KPI 3：最佳 CP 值退休年齡 -->
+      <div class="bg-gradient-to-br from-navy-900 to-navy-800 text-white rounded-2xl p-5 shadow-sm flex flex-col justify-between relative overflow-hidden">
+        <div class="absolute right-0 top-0 w-24 h-24 bg-white/5 rounded-bl-full -mr-4 -mt-4 pointer-events-none"></div>
+        <div>
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-xs font-semibold uppercase tracking-wider text-emerald-300">最佳 CP 值退休年齡</span>
+            <span class="text-[11px] bg-emerald-600/90 text-white px-2.5 py-0.5 rounded-full font-medium">含 CPI 5% 複利</span>
+          </div>
+          <div class="mt-2 flex items-baseline gap-2.5">
+            <span id="kpiBestAge" class="text-3xl font-bold text-white">-- 歲</span>
+            <span id="kpiBestMonthly" class="text-xs sm:text-sm text-emerald-300 font-medium">待輸入完整條件</span>
+          </div>
+        </div>
+        <p id="kpiBestSummary" class="mt-3 text-xs text-slate-300 leading-relaxed">
+          輸入完整條件後，自動比較 60～65 歲領至設定平均餘命之累計總額
+        </p>
+      </div>
+    </section>
+
+    <!-- 驗證錯誤警告條 -->
+    <div id="validationAlert" class="hidden rounded-2xl bg-rose-50 border border-rose-200 p-4 flex items-center gap-3 text-rose-800 text-sm">
+      <svg class="w-5 h-5 text-rose-600 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+      </svg>
+      <span id="validationMessage" class="font-medium">輸入日期有誤，請重新確認。</span>
+    </div>
+
+    <!-- 主體左右雙欄：左側輸入表單 (4欄) + 右側圖表與比較表 (8欄) -->
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+
+      <!-- 左側：個人試算條件輸入區 -->
+      <aside class="lg:col-span-4 bg-white rounded-2xl p-5 sm:p-6 shadow-sm border border-slate-200/90 print-shadow-none space-y-5">
+        <div class="border-b border-slate-100 pb-3 flex items-center justify-between">
+          <h2 class="text-base font-bold text-navy-900 flex items-center gap-2">
+            <span class="w-2 h-5 rounded-full bg-emerald-600 inline-block"></span>
+            個人試算條件輸入
+          </h2>
+          <span class="text-xs text-slate-400">* 為必填欄位</span>
+        </div>
+
+        <!-- 1. 出生年月日 -->
+        <div>
+          <label for="birthDate" class="block text-sm font-semibold text-slate-700 mb-1.5">
+            出生年月日 <span class="text-rose-500">*</span>
+          </label>
+          <input type="date" id="birthDate" value=""
+            class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm text-slate-800 bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 transition" />
+          <p id="birthHelper" class="text-xs text-slate-500 mt-1.5">
+            請選擇出生年月日（系統自動換算民國年次與法定請領年齡）
+          </p>
+        </div>
+
+        <!-- 2. 加入目前公司日期 -->
+        <div>
+          <label for="hireDate" class="block text-sm font-semibold text-slate-700 mb-1.5">
+            加入目前公司日期 <span class="text-rose-500">*</span>
+          </label>
+          <input type="date" id="hireDate" value=""
+            class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm text-slate-800 bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 transition" />
+          <p id="oldSeniorityHelper" class="text-xs text-slate-500 mt-1.5">
+            請選擇到職日（自動計算 2005/07/01 前舊制保留年資）
+          </p>
+        </div>
+
+        <!-- 3. 退休時平均月薪資 -->
+        <div>
+          <label for="monthlySalary" class="block text-sm font-semibold text-slate-700 mb-1.5">
+            退休時平均月薪資（新台幣元） <span class="text-rose-500">*</span>
+          </label>
+          <div class="relative">
+            <span class="absolute inset-y-0 left-0 pl-3.5 flex items-center text-slate-400 text-sm font-medium">NT$</span>
+            <input type="number" id="monthlySalary" value="" placeholder="例如 80000" min="0" step="1000"
+              class="w-full rounded-xl border border-slate-300 pl-12 pr-3.5 py-2.5 text-sm font-semibold text-slate-800 placeholder:font-normal placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 transition" />
+          </div>
+          <p id="insuredSalaryHelper" class="text-xs text-slate-500 mt-1.5">
+            勞保最高投保薪資上限：<span class="font-semibold text-navy-800">45,800 元</span>（舊制退休金無上限）
+          </p>
+        </div>
+
+        <!-- 4. 前一工作合計勞保年資 -->
+        <div>
+          <label class="block text-sm font-semibold text-slate-700 mb-1.5">
+            前一工作合計勞保年資（投保總年資）
+          </label>
+          <div class="grid grid-cols-2 gap-3">
+            <div class="relative">
+              <input type="number" id="prevYears" value="" placeholder="0" min="0" max="50" step="1"
+                class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 pr-9 text-sm font-semibold text-slate-800 placeholder:font-normal placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 transition" />
+              <span class="absolute inset-y-0 right-0 pr-3.5 flex items-center text-slate-500 text-xs">年</span>
+            </div>
+            <div class="relative">
+              <input type="number" id="prevMonths" value="" placeholder="0" min="0" max="11" step="1"
+                class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 pr-11 text-sm font-semibold text-slate-800 placeholder:font-normal placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 transition" />
+              <span class="absolute inset-y-0 right-0 pr-3.5 flex items-center text-slate-500 text-xs">個月</span>
+            </div>
+          </div>
+          <p class="text-[11px] text-slate-400 mt-1.5">若無其他工作投保紀錄可留白（預設為 0 年 0 個月）</p>
+        </div>
+
+        <!-- 5. 進階試算參數（可折疊） -->
+        <details class="group rounded-xl bg-slate-50 border border-slate-200/80 p-3.5" open>
+          <summary class="flex items-center justify-between cursor-pointer text-xs font-bold text-slate-700 select-none">
+            <span class="flex items-center gap-1.5">
+              <svg class="w-4 h-4 text-emerald-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6V4m0 2a2 2 0 100 4m0-4a2 2 0 110 4m-6 8a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4m6 6v10m6-2a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4"></path>
+              </svg>
+              進階試算參數（CPI 通膨與餘命）
+            </span>
+            <span class="text-slate-400 group-open:rotate-180 transition-transform">▼</span>
+          </summary>
+
+          <div class="mt-4 space-y-4 pt-3 border-t border-slate-200/70">
+            <!-- 預估年均 CPI 成長率 -->
+            <div>
+              <div class="flex justify-between items-center text-xs mb-1">
+                <label for="cpiRate" class="font-semibold text-slate-700">預估年均 CPI 成長率</label>
+                <span id="cpiRateVal" class="font-bold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded">2.0% / 年</span>
+              </div>
+              <input type="range" id="cpiRate" min="0" max="4" step="0.5" value="2.0" class="w-full cursor-pointer" />
+              <div class="flex justify-between text-[10px] text-slate-400 mt-0.5">
+                <span>0%（無通膨）</span>
+                <span>2%（近五年均值）</span>
+                <span>4%</span>
+              </div>
+            </div>
+
+            <!-- 預期平均餘命年齡 -->
+            <div>
+              <div class="flex justify-between items-center text-xs mb-1">
+                <label for="lifeExpectancy" class="font-semibold text-slate-700">預期平均餘命年齡</label>
+                <span id="lifeExpectancyVal" class="font-bold text-navy-900 bg-blue-50 px-2 py-0.5 rounded">83 歲</span>
+              </div>
+              <input type="range" id="lifeExpectancy" min="70" max="95" step="1" value="83" class="w-full cursor-pointer" />
+              <div class="flex justify-between text-[10px] text-slate-400 mt-0.5">
+                <span>70 歲</span>
+                <span>83 歲（國人60歲餘命）</span>
+                <span>95 歲</span>
+              </div>
+            </div>
+          </div>
+        </details>
+      </aside>
+
+      <!-- 右側：空白引導畫面 + 視覺化圖表 + 60-65 歲完整比較表 -->
+      <div class="lg:col-span-8 space-y-6">
+
+        <!-- 空白引導狀態（必填欄位尚未填齊時顯示） -->
+        <section id="emptyStateBanner" class="bg-white rounded-2xl p-8 sm:p-12 shadow-sm border-2 border-dashed border-slate-300 text-center space-y-5">
+          <div class="mx-auto w-16 h-16 rounded-2xl bg-emerald-50 text-emerald-600 flex items-center justify-center shadow-inner">
+            <svg class="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 17v-2m3 2v-4m3 4v-6m2 10H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path>
+            </svg>
+          </div>
+          <div class="max-w-lg mx-auto space-y-2">
+            <h2 class="text-xl font-bold text-navy-900">請輸入個人資料以開始精算退休金</h2>
+            <p class="text-sm text-slate-500 leading-relaxed">
+              請在左側依序填寫您的<strong class="text-slate-700">出生年月日</strong>、<strong class="text-slate-700">加入目前公司日期</strong>與<strong class="text-slate-700">退休時平均月薪資</strong>，系統將立即為您產出舊制退休金試算、60～65 歲勞保年金比較表與含 CPI 調整累計曲線。
+            </p>
+          </div>
+          <div class="pt-1 flex flex-wrap justify-center gap-3">
+            <button id="emptyStateFillBtn" type="button" class="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-sm font-semibold shadow-sm transition cursor-pointer">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"></path>
+              </svg>
+              一鍵填入範例試算看看
+            </button>
+          </div>
+        </section>
+
+        <!-- 互動 SVG 折線圖卡片 -->
+        <section id="chartSection" class="hidden bg-white rounded-2xl p-5 sm:p-6 shadow-sm border border-slate-200/90 print-shadow-none space-y-4">
+          <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+            <div>
+              <h2 class="text-base sm:text-lg font-bold text-navy-900">60～65 歲退休累計領取總額趨勢圖（含 CPI 5% 門檻調升）</h2>
+              <p class="text-xs text-slate-500 mt-0.5">觀察不同年齡退休後隨年紀增長之累計金額與「黃金交叉」追平點（滑鼠移動或點擊可查看各年齡精確數值）</p>
+            </div>
+            <span id="chartCpiTag" class="inline-flex items-center px-2.5 py-1 rounded-lg bg-emerald-50 text-emerald-700 text-xs font-semibold shrink-0">
+              CPI 年增率：2.0%
+            </span>
+          </div>
+
+          <!-- 圖例列 -->
+          <div id="chartLegend" class="flex flex-wrap items-center gap-x-4 gap-y-2 text-xs"></div>
+
+          <!-- 原生 SVG 響應式圖表容器 -->
+          <div class="relative w-full overflow-hidden rounded-xl bg-slate-50/60 border border-slate-100 p-2 sm:p-3">
+            <div id="svgChartContainer" class="w-full"></div>
+            <!-- 互動懸浮資訊框 -->
+            <div id="chartTooltip" class="hidden pointer-events-none absolute z-20 bg-navy-900/95 text-white rounded-xl p-3 shadow-lg text-xs space-y-1.5 min-w-[200px] border border-slate-700"></div>
+          </div>
+        </section>
+
+        <!-- 60-65 歲完整試算比較表 -->
+        <section id="tableSection" class="hidden bg-white rounded-2xl shadow-sm border border-slate-200/90 print-shadow-none overflow-hidden">
+          <div class="p-5 sm:p-6 border-b border-slate-100 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+            <div>
+              <h2 class="text-base sm:text-lg font-bold text-navy-900">60～65 歲各年齡退休勞保年金完整比較表</h2>
+              <p class="text-xs text-slate-500 mt-0.5">以各歲數生日當月底退休並立即請領為基準（勞保平均月投保薪資上限 45,800 元）</p>
+            </div>
+            <span id="tableTargetAgeTag" class="inline-flex items-center px-3 py-1 rounded-lg bg-blue-50 text-blue-800 text-xs font-bold shrink-0">
+              累計計算至：83 歲
+            </span>
+          </div>
+
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse">
+              <thead>
+                <tr class="bg-slate-50 border-b border-slate-200 text-xs font-bold text-slate-600 uppercase tracking-wider">
+                  <th class="py-3.5 px-4 whitespace-nowrap">退休年齡</th>
+                  <th class="py-3.5 px-4 whitespace-nowrap">退休日期</th>
+                  <th class="py-3.5 px-4 whitespace-nowrap">勞保總年資</th>
+                  <th class="py-3.5 px-4 whitespace-nowrap">增減給比例</th>
+                  <th class="py-3.5 px-4 whitespace-nowrap text-right">每月實領年金</th>
+                  <th class="py-3.5 px-4 whitespace-nowrap text-right">不含通膨累計總額</th>
+                  <th class="py-3.5 px-4 whitespace-nowrap text-right">含 CPI 調整累計總額</th>
+                </tr>
+              </thead>
+              <tbody id="comparisonTableBody" class="divide-y divide-slate-100 text-sm">
+                <!-- 動態產生 60~65 歲列 -->
+              </tbody>
+            </table>
+          </div>
+
+          <!-- 法規與計算基準說明 -->
+          <div class="p-4 sm:p-5 bg-slate-50/80 border-t border-slate-100 text-xs text-slate-500 space-y-1.5 leading-relaxed">
+            <p class="font-semibold text-slate-700">📌 試算規則說明：</p>
+            <ul class="list-disc list-inside space-y-1">
+              <li><strong>舊制退休金（勞基法第 55 條）：</strong>2005/07/01 勞退新制施行前之保留年資，零頭未滿半年以 0.5 年計、滿半年以上以 1 年計；前 15 年每年給與 2 個基數，超過 15 年每年給與 1 個基數（最高 45 個基數），乘以退休前 6 個月平均月薪資。</li>
+              <li><strong>勞保年金公式（B 式）：</strong>總年資 × 平均月投保薪資（上限 45,800 元）× 1.55% ×（1 ± 增減給比例）。每提前 1 年減給 4%（最多 20%），每延後 1 年增給 4%（最多 20%），未滿 1 年按月比例計算。</li>
+              <li><strong>CPI 物價調整機制（勞保條例第 65 條之 4）：</strong>自「開始請領年度」起算，當主計總處公布之 CPI 累計成長率達 <strong>5%</strong> 時，隔年 5 月起依實際累計成長率調高月領金額並重新歸零計算。</li>
+            </ul>
+          </div>
+        </section>
+
+      </div>
+    </div>
+  </main>
+
+  <!-- 頁尾 -->
+  <footer class="bg-white border-t border-slate-200 mt-12 py-5 text-center text-xs text-slate-400">
+    <p>台灣勞保年金與舊制退休金試算器｜本工具僅供財務規劃參考，實際給付金額仍以勞動部勞工保險局核定為準。</p>
+  </footer>
+
+  <!-- 核心試算與互動 SVG 圖表腳本 -->
+  <script>
+    (function () {
+      'use strict';
+
+      // ==========================================
+      // 1. 取得 DOM 節點參考
+      // ==========================================
+      const els = {
+        birthDate: document.getElementById('birthDate'),
+        hireDate: document.getElementById('hireDate'),
+        monthlySalary: document.getElementById('monthlySalary'),
+        prevYears: document.getElementById('prevYears'),
+        prevMonths: document.getElementById('prevMonths'),
+        cpiRate: document.getElementById('cpiRate'),
+        cpiRateVal: document.getElementById('cpiRateVal'),
+        lifeExpectancy: document.getElementById('lifeExpectancy'),
+        lifeExpectancyVal: document.getElementById('lifeExpectancyVal'),
+        fillExampleBtn: document.getElementById('fillExampleBtn'),
+        clearAllBtn: document.getElementById('clearAllBtn'),
+        emptyStateFillBtn: document.getElementById('emptyStateFillBtn'),
+        printBtn: document.getElementById('printBtn'),
+        // KPI 卡片
+        kpiFullAge: document.getElementById('kpiFullAge'),
+        kpiRocYear: document.getElementById('kpiRocYear'),
+        kpiFullAgeDate: document.getElementById('kpiFullAgeDate'),
+        kpiOldPensionAmount: document.getElementById('kpiOldPensionAmount'),
+        kpiOldPensionDetail: document.getElementById('kpiOldPensionDetail'),
+        kpiBestAge: document.getElementById('kpiBestAge'),
+        kpiBestMonthly: document.getElementById('kpiBestMonthly'),
+        kpiBestSummary: document.getElementById('kpiBestSummary'),
+        // 輔助提示與區塊
+        birthHelper: document.getElementById('birthHelper'),
+        oldSeniorityHelper: document.getElementById('oldSeniorityHelper'),
+        insuredSalaryHelper: document.getElementById('insuredSalaryHelper'),
+        validationAlert: document.getElementById('validationAlert'),
+        validationMessage: document.getElementById('validationMessage'),
+        emptyStateBanner: document.getElementById('emptyStateBanner'),
+        chartSection: document.getElementById('chartSection'),
+        chartCpiTag: document.getElementById('chartCpiTag'),
+        chartLegend: document.getElementById('chartLegend'),
+        svgChartContainer: document.getElementById('svgChartContainer'),
+        chartTooltip: document.getElementById('chartTooltip'),
+        tableSection: document.getElementById('tableSection'),
+        tableTargetAgeTag: document.getElementById('tableTargetAgeTag'),
+        comparisonTableBody: document.getElementById('comparisonTableBody')
+      };
+
+      // 各年齡曲線色彩配置
+      const AGE_COLORS = {
+        60: '#64748b', // Slate
+        61: '#f59e0b', // Amber
+        62: '#8b5cf6', // Violet
+        63: '#0284c7', // Sky Blue
+        64: '#0d9488', // Teal
+        65: '#059669'  // Emerald
+      };
+
+      // 儲存最新圖表計算資料供滑鼠互動提示使用
+      let latestChartPayload = null;
+
+      // ==========================================
+      // 2. 日期與數值工具函式
+      // ==========================================
+      function parseLocalDate(dateStr) {
+        if (!dateStr || typeof dateStr !== 'string') return null;
+        const parts = dateStr.split('-');
+        if (parts.length !== 3) return null;
+        const y = parseInt(parts[0], 10);
+        const m = parseInt(parts[1], 10) - 1;
+        const d = parseInt(parts[2], 10);
+        if (isNaN(y) || isNaN(m) || isNaN(d)) return null;
+        const dt = new Date(y, m, d);
+        if (dt.getFullYear() !== y || dt.getMonth() !== m || dt.getDate() !== d) return null;
+        return dt;
+      }
+
+      function formatDateStr(dateObj) {
+        if (!dateObj) return '--';
+        const y = dateObj.getFullYear();
+        const m = String(dateObj.getMonth() + 1).padStart(2, '0');
+        const d = String(dateObj.getDate()).padStart(2, '0');
+        return `${y}/${m}/${d}`;
+      }
+
+      function formatCurrency(num) {
+        if (typeof num !== 'number' || isNaN(num)) return '--';
+        return Math.round(num).toLocaleString('zh-TW');
+      }
+
+      function formatWan(num) {
+        if (typeof num !== 'number' || isNaN(num)) return '--';
+        return (num / 10000).toFixed(1) + ' 萬';
+      }
+
+      // 計算兩日期之間的精確年、月、日（含頭尾）
+      function getExactYMD(startDate, endDate) {
+        if (endDate < startDate) return { years: 0, months: 0, days: 0 };
+        let years = endDate.getFullYear() - startDate.getFullYear();
+        let months = endDate.getMonth() - startDate.getMonth();
+        let days = endDate.getDate() - startDate.getDate() + 1;
+
+        if (days < 0) {
+          months -= 1;
+          const prevMonthLastDay = new Date(endDate.getFullYear(), endDate.getMonth(), 0).getDate();
+          days += prevMonthLastDay;
+        }
+        if (months < 0) {
+          years -= 1;
+          months += 12;
+        }
+        // 若天數剛好滿整月（例如 30 或 31 天）
+        const currentMonthLastDay = new Date(endDate.getFullYear(), endDate.getMonth() + 1, 0).getDate();
+        if (days >= currentMonthLastDay) {
+          days = 0;
+          months += 1;
+          if (months >= 12) {
+            months -= 12;
+            years += 1;
+          }
+        }
+        return { years: Math.max(0, years), months: Math.max(0, months), days: Math.max(0, days) };
+      }
+
+      // 計算勞保採計月數（未滿 30 日以 1 個月計）
+      function getLaborInsuranceMonths(startDate, endDate) {
+        if (endDate < startDate) return 0;
+        const { years, months, days } = getExactYMD(startDate, endDate);
+        return years * 12 + months + (days > 0 ? 1 : 0);
+      }
+
+      // ==========================================
+      // 3. 法規精算核心邏輯
+      // ==========================================
+
+      // 判定民國出生年次對應之勞保法定全額請領年齡
+      function getFullPensionAge(rocYear) {
+        if (rocYear <= 46) return 60;
+        if (rocYear === 47) return 61;
+        if (rocYear === 48) return 62;
+        if (rocYear === 49) return 63;
+        if (rocYear === 50) return 64;
+        return 65; // 民國 51 年次 (1962) 及以後出生者均為 65 歲
+      }
+
+      // 計算舊制退休金（依勞基法第 55 條）
+      function calculateOldSystemPension(hireDate, monthlySalary) {
+        const newSystemStart = new Date(2005, 6, 1); // 2005/07/01 勞退新制施行
+        const oldSystemEnd = new Date(2005, 5, 30);  // 2005/06/30
+
+        if (hireDate >= newSystemStart) {
+          return {
+            hasOldSeniority: false,
+            rawText: '無舊制年資（2005/07/01 後到職）',
+            adoptedYears: 0,
+            units: 0,
+            totalAmount: 0
+          };
+        }
+
+        const { years, months, days } = getExactYMD(hireDate, oldSystemEnd);
+        // 勞基法第 55 條進位規則：未滿半年以半年(0.5年)計，滿半年以上以 1 年計
+        let adoptedYears = years;
+        if (months > 6 || (months === 6 && days > 0)) {
+          adoptedYears += 1;
+        } else if (months > 0 || days > 0) {
+          adoptedYears += 0.5;
+        }
+
+        // 前 15 年每年 2 個基數，超過 15 年每年 1 個基數，最高 45 個基數
+        let units = 0;
+        if (adoptedYears <= 15) {
+          units = adoptedYears * 2;
+        } else {
+          units = 15 * 2 + (adoptedYears - 15) * 1;
+        }
+        units = Math.min(45, units);
+
+        const totalAmount = units * monthlySalary;
+        return {
+          hasOldSeniority: true,
+          rawText: `${years} 年 ${months} 個月${days > 0 ? ` ${days} 天` : ''}`,
+          adoptedYears,
+          units,
+          totalAmount
+        };
+      }
+
+      // 模擬自請領時起算，依「CPI 累計成長達 5% 門檻」調升之累計領取總額
+      function simulateCpiAdjustedTotal(baseMonthly, totalMonthsToReceive, annualCpiPct) {
+        if (totalMonthsToReceive <= 0 || baseMonthly <= 0) return 0;
+        if (annualCpiPct <= 0) {
+          return baseMonthly * totalMonthsToReceive;
+        }
+
+        const r = annualCpiPct / 100;
+        let currentMonthly = baseMonthly;
+        let cumulativeCpiFactor = 1.0;
+        let totalReceived = 0;
+
+        // 逐年模擬：自請領年度起算，每滿 12 個月檢視 CPI 累計成長率是否達 5%
+        const fullYears = Math.floor(totalMonthsToReceive / 12);
+        const remMonths = totalMonthsToReceive % 12;
+
+        for (let y = 1; y <= fullYears; y++) {
+          totalReceived += currentMonthly * 12;
+          // 該年度結束後累計物價指數成長率
+          cumulativeCpiFactor *= (1 + r);
+          const cumGrowth = cumulativeCpiFactor - 1;
+          if (cumGrowth >= 0.05) {
+            // 觸發 5% 門檻，調升年金並歸零重新累計
+            currentMonthly = Math.round(currentMonthly * (1 + cumGrowth));
+            cumulativeCpiFactor = 1.0;
+          }
+        }
+
+        if (remMonths > 0) {
+          totalReceived += currentMonthly * remMonths;
+        }
+
+        return totalReceived;
+      }
+
+      // ==========================================
+      // 4. 原生響應式 SVG 互動折線圖繪製
+      // ==========================================
+      function renderSvgChart(scenarios, targetAge, cpiRate) {
+        const container = els.svgChartContainer;
+        const tooltip = els.chartTooltip;
+        const legendEl = els.chartLegend;
+
+        // X 軸年齡刻度：60 歲至 90 歲
+        const minXAge = 60;
+        const maxXAge = 90;
+        const ages = [];
+        for (let a = minXAge; a <= maxXAge; a++) {
+          ages.push(a);
+        }
+
+        // 建立每條曲線在 60~90 歲各年齡的累計金額陣列
+        const seriesList = scenarios.map(sc => {
+          const points = ages.map(age => {
+            if (age <= sc.retireAge) {
+              return { age, value: 0 };
+            }
+            const months = (age - sc.retireAge) * 12;
+            const val = simulateCpiAdjustedTotal(sc.monthlyPension, months, cpiRate);
+            return { age, value: val };
+          });
+          return {
+            retireAge: sc.retireAge,
+            color: AGE_COLORS[sc.retireAge],
+            isBest: sc.isBest,
+            monthlyPension: sc.monthlyPension,
+            points
+          };
+        });
+
+        // 找出 Y 軸最大值
+        let maxYVal = 0;
+        seriesList.forEach(s => {
+          s.points.forEach(p => {
+            if (p.value > maxYVal) maxYVal = p.value;
+          });
+        });
+        maxYVal = Math.max(1000000, Math.ceil(maxYVal / 1000000) * 1000000);
+
+        // 渲染圖例
+        legendEl.innerHTML = seriesList.map(s => `
+          <div class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg ${s.isBest ? 'bg-emerald-50 border border-emerald-200 font-bold text-emerald-900' : 'bg-slate-100 text-slate-600'}">
+            <span class="w-3 h-1.5 rounded-full inline-block" style="background-color: ${s.color}"></span>
+            <span>${s.retireAge} 歲退 (${formatCurrency(s.monthlyPension)}元/月)${s.isBest ? ' ★最高CP' : ''}</span>
+          </div>
+        `).join('');
+
+        // SVG 座標系統尺寸設定
+        const width = 760;
+        const height = 340;
+        const pad = { top: 24, right: 24, bottom: 42, left: 68 };
+        const plotW = width - pad.left - pad.right;
+        const plotH = height - pad.top - pad.bottom;
+
+        const getX = (age) => pad.left + ((age - minXAge) / (maxXAge - minXAge)) * plotW;
+        const getY = (val) => pad.top + plotH - (val / maxYVal) * plotH;
+
+        // Y 軸格線（5 等分）
+        const yTicksCount = 5;
+        let gridSvg = '';
+        for (let i = 0; i <= yTicksCount; i++) {
+          const val = (maxYVal / yTicksCount) * i;
+          const y = getY(val);
+          gridSvg += `
+            <line x1="${pad.left}" y1="${y}" x2="${width - pad.right}" y2="${y}" stroke="#e2e8f0" stroke-dasharray="4 4" stroke-width="1" />
+            <text x="${pad.left - 10}" y="${y + 4}" text-anchor="end" fill="#64748b" font-size="11" font-family="Inter, sans-serif">
+              ${val === 0 ? '0' : (val / 10000).toFixed(0) + '萬'}
+            </text>
+          `;
+        }
+
+        // X 軸年齡刻度（每 5 歲顯示標籤）
+        for (let a = minXAge; a <= maxXAge; a += 5) {
+          const x = getX(a);
+          gridSvg += `
+            <line x1="${x}" y1="${pad.top}" x2="${x}" y2="${height - pad.bottom}" stroke="#f1f5f9" stroke-width="1" />
+            <text x="${x}" y="${height - pad.bottom + 20}" text-anchor="middle" fill="#475569" font-size="11" font-weight="600">
+              ${a} 歲
+            </text>
+          `;
+        }
+
+        // 設定平均餘命垂直參考線
+        let targetLineSvg = '';
+        if (targetAge >= minXAge && targetAge <= maxXAge) {
+          const tx = getX(targetAge);
+          targetLineSvg = `
+            <line x1="${tx}" y1="${pad.top}" x2="${tx}" y2="${height - pad.bottom}" stroke="#0f172a" stroke-width="1.5" stroke-dasharray="5 3" />
+            <rect x="${tx - 46}" y="${pad.top - 18}" width="92" height="18" rx="6" fill="#0f172a" />
+            <text x="${tx}" y="${pad.top - 6}" text-anchor="middle" fill="#ffffff" font-size="10" font-weight="600">
+              設定餘命 ${targetAge} 歲
+            </text>
+          `;
+        }
+
+        // 繪製 6 條折線
+        const linesSvg = seriesList.map(s => {
+          const validPts = s.points.filter(p => p.age >= s.retireAge);
+          const pathData = validPts.map((p, idx) => {
+            const cmd = idx === 0 ? 'M' : 'L';
+            return `${cmd} ${getX(p.age).toFixed(1)} ${getY(p.value).toFixed(1)}`;
+          }).join(' ');
+          const strokeWidth = s.isBest ? 3.5 : 2;
+          const opacity = s.isBest ? 1 : 0.82;
+          return `<path d="${pathData}" fill="none" stroke="${s.color}" stroke-width="${strokeWidth}" stroke-linecap="round" stroke-linejoin="round" opacity="${opacity}" />`;
+        }).join('');
+
+        // 組合完整 SVG
+        container.innerHTML = `
+          <svg id="pensionSvgChart" viewBox="0 0 ${width} ${height}" class="w-full h-auto select-none cursor-crosshair">
+            ${gridSvg}
+            ${targetLineSvg}
+            ${linesSvg}
+            <!-- 互動輔助線與高亮圓點群組 -->
+            <line id="svgHoverLine" x1="0" y1="${pad.top}" x2="0" y2="${height - pad.bottom}" stroke="#94a3b8" stroke-width="1" stroke-dasharray="3 3" visibility="hidden" />
+            <g id="svgHoverDots"></g>
+            <!-- 透明感應區 -->
+            <rect id="svgHitArea" x="${pad.left}" y="${pad.top}" width="${plotW}" height="${plotH}" fill="transparent" />
+          </svg>
+        `;
+
+        latestChartPayload = {
+          width,
+          height,
+          pad,
+          plotW,
+          minXAge,
+          maxXAge,
+          getX,
+          getY,
+          seriesList
+        };
+
+        bindSvgHoverEvents();
+      }
+
+      // 綁定 SVG 滑鼠與觸控互動事件
+      function bindSvgHoverEvents() {
+        const svgEl = document.getElementById('pensionSvgChart');
+        const hitArea = document.getElementById('svgHitArea');
+        const hoverLine = document.getElementById('svgHoverLine');
+        const hoverDots = document.getElementById('svgHoverDots');
+        const tooltip = els.chartTooltip;
+
+        if (!svgEl || !hitArea || !latestChartPayload) return;
+
+        function handlePointer(clientX) {
+          const rect = svgEl.getBoundingClientRect();
+          const scaleX = latestChartPayload.width / rect.width;
+          const svgX = (clientX - rect.left) * scaleX;
+          const ratio = Math.max(0, Math.min(1, (svgX - latestChartPayload.pad.left) / latestChartPayload.plotW));
+          const hoveredAge = Math.round(latestChartPayload.minXAge + ratio * (latestChartPayload.maxXAge - latestChartPayload.minXAge));
+
+          const snapX = latestChartPayload.getX(hoveredAge);
+          hoverLine.setAttribute('x1', snapX);
+          hoverLine.setAttribute('x2', snapX);
+          hoverLine.setAttribute('visibility', 'visible');
+
+          // 更新各線圓點與提示內容
+          let dotsHtml = '';
+          const rows = [];
+
+          latestChartPayload.seriesList.forEach(s => {
+            const pt = s.points.find(p => p.age === hoveredAge);
+            if (pt && hoveredAge >= s.retireAge) {
+              const cy = latestChartPayload.getY(pt.value);
+              dotsHtml += `<circle cx="${snapX}" cy="${cy}" r="${s.isBest ? 5 : 3.8}" fill="${s.color}" stroke="#ffffff" stroke-width="1.5" />`;
+              rows.push({
+                retireAge: s.retireAge,
+                color: s.color,
+                value: pt.value,
+                isBest: s.isBest
+              });
+            }
+          });
+
+          hoverDots.innerHTML = dotsHtml;
+
+          // 依累計金額由高至低排序顯示於 Tooltip
+          rows.sort((a, b) => b.value - a.value);
+
+          let tooltipHtml = `<div class="font-bold text-emerald-300 border-b border-slate-700 pb-1">領取至 ${hoveredAge} 歲累計總額</div>`;
+          if (rows.length === 0) {
+            tooltipHtml += `<div class="text-slate-300">尚未達退休請領年齡</div>`;
+          } else {
+            rows.forEach(r => {
+              tooltipHtml += `
+                <div class="flex items-center justify-between gap-4">
+                  <span class="inline-flex items-center gap-1.5">
+                    <span class="w-2 h-2 rounded-full" style="background:${r.color}"></span>
+                    <span class="${r.isBest ? 'font-bold text-white' : 'text-slate-300'}">${r.retireAge}歲退</span>
+                  </span>
+                  <span class="font-mono font-semibold ${r.isBest ? 'text-emerald-300' : 'text-white'}">${formatCurrency(r.value)} 元</span>
+                </div>
+              `;
+            });
+          }
+
+          tooltip.innerHTML = tooltipHtml;
+          tooltip.classList.remove('hidden');
+
+          // 動態定位 Tooltip（避免超出右側邊界）
+          const containerRect = els.svgChartContainer.getBoundingClientRect();
+          const relX = clientX - containerRect.left;
+          if (relX > containerRect.width * 0.55) {
+            tooltip.style.left = 'auto';
+            tooltip.style.right = `${Math.max(12, containerRect.width - relX + 14)}px`;
+          } else {
+            tooltip.style.right = 'auto';
+            tooltip.style.left = `${Math.max(12, relX + 14)}px`;
+          }
+          tooltip.style.top = '14px';
+        }
+
+        function hideHover() {
+          hoverLine.setAttribute('visibility', 'hidden');
+          hoverDots.innerHTML = '';
+          tooltip.classList.add('hidden');
+        }
+
+        hitArea.addEventListener('mousemove', (e) => handlePointer(e.clientX));
+        hitArea.addEventListener('touchmove', (e) => {
+          if (e.touches && e.touches.length > 0) {
+            handlePointer(e.touches[0].clientX);
+          }
+        }, { passive: true });
+        hitArea.addEventListener('mouseleave', hideHover);
+        hitArea.addEventListener('touchend', hideHover);
+      }
+
+      // ==========================================
+      // 5. 空白引導狀態渲染
+      // ==========================================
+      function renderEmptyState() {
+        els.validationAlert.classList.add('hidden');
+        els.emptyStateBanner.classList.remove('hidden');
+        els.chartSection.classList.add('hidden');
+        els.tableSection.classList.add('hidden');
+
+        // 若使用者已先輸入其中一兩個欄位，仍即時給予友善提示
+        const birthDate = parseLocalDate(els.birthDate.value);
+        if (birthDate) {
+          const rocYear = birthDate.getFullYear() - 1911;
+          const fullAge = getFullPensionAge(rocYear);
+          const fullAgeDate = new Date(birthDate.getFullYear() + fullAge, birthDate.getMonth(), birthDate.getDate());
+          els.birthHelper.textContent = `換算：民國 ${rocYear} 年次（法定全額請領年齡 ${fullAge} 歲）`;
+          els.kpiFullAge.textContent = `${fullAge} 歲`;
+          els.kpiRocYear.textContent = `民國 ${rocYear} 年次`;
+          els.kpiRocYear.className = 'text-xs font-semibold text-blue-700 bg-blue-50 px-2.5 py-1 rounded-lg';
+          els.kpiFullAgeDate.textContent = `滿全額請領年齡日期：${formatDateStr(fullAgeDate)}（每提前 1 年減給 4%）`;
+        } else {
+          els.birthHelper.textContent = '請選擇出生年月日（系統自動換算民國年次與法定請領年齡）';
+          els.kpiFullAge.textContent = '-- 歲';
+          els.kpiRocYear.textContent = '待輸入生日';
+          els.kpiRocYear.className = 'text-xs font-semibold text-slate-500 bg-slate-100 px-2.5 py-1 rounded-lg';
+          els.kpiFullAgeDate.textContent = '請於左側輸入出生年月日，系統自動判定法定全額請領年齡';
+        }
+
+        const hireDate = parseLocalDate(els.hireDate.value);
+        if (hireDate) {
+          const newSystemStart = new Date(2005, 6, 1);
+          if (hireDate >= newSystemStart) {
+            els.oldSeniorityHelper.textContent = '到職日晚於 2005/07/01，無舊制保留年資（適用勞退新制）';
+          } else {
+            const { years, months, days } = getExactYMD(hireDate, new Date(2005, 5, 30));
+            els.oldSeniorityHelper.textContent = `2005/07/01 前舊制年資：${years} 年 ${months} 個月${days > 0 ? ` ${days} 天` : ''}`;
+          }
+        } else {
+          els.oldSeniorityHelper.textContent = '請選擇到職日（自動計算 2005/07/01 前舊制保留年資）';
+        }
+
+        const rawSal = els.monthlySalary.value.trim();
+        if (rawSal !== '' && Number(rawSal) > 0) {
+          const sal = Number(rawSal);
+          const ins = Math.min(sal, 45800);
+          els.insuredSalaryHelper.innerHTML = sal > 45800
+            ? `勞保最高投保薪資上限：<span class="font-semibold text-navy-800">45,800 元</span>（已自動封頂，舊制無上限）`
+            : `勞保採計平均月投保薪資：<span class="font-semibold text-navy-800">${formatCurrency(ins)} 元</span>`;
+        } else {
+          els.insuredSalaryHelper.innerHTML = `勞保最高投保薪資上限：<span class="font-semibold text-navy-800">45,800 元</span>（舊制退休金無上限）`;
+        }
+
+        els.kpiOldPensionAmount.textContent = '-- 元';
+        els.kpiOldPensionDetail.textContent = '請輸入到職日與退休時平均月薪，計算 2005/07/01 前保留年資';
+        els.kpiBestAge.textContent = '-- 歲';
+        els.kpiBestMonthly.textContent = '待輸入完整條件';
+        els.kpiBestSummary.textContent = '輸入完整條件後，自動比較 60～65 歲領至設定平均餘命之累計總額';
+        els.comparisonTableBody.innerHTML = '';
+      }
+
+      // ==========================================
+      // 6. 主試算與畫面更新函式
+      // ==========================================
+      function recalculateAll() {
+        const birthDate = parseLocalDate(els.birthDate.value);
+        const hireDate = parseLocalDate(els.hireDate.value);
+        const rawSalStr = els.monthlySalary.value.trim();
+        const monthlySalary = rawSalStr === '' ? NaN : Math.max(0, Number(rawSalStr));
+        const prevYears = Math.max(0, Math.floor(Number(els.prevYears.value) || 0));
+        const prevMonths = Math.max(0, Math.min(11, Math.floor(Number(els.prevMonths.value) || 0)));
+        const cpiRate = Number(els.cpiRate.value);
+        const targetAge = Number(els.lifeExpectancy.value);
+
+        // 更新滑桿數值標籤
+        els.cpiRateVal.textContent = `${cpiRate.toFixed(1)}% / 年`;
+        els.lifeExpectancyVal.textContent = `${targetAge} 歲`;
+        els.chartCpiTag.textContent = `CPI 年增率：${cpiRate.toFixed(1)}%`;
+        els.tableTargetAgeTag.textContent = `累計計算至：${targetAge} 歲`;
+
+        // 檢查 3 個必填欄位是否完整
+        if (!birthDate || !hireDate || isNaN(monthlySalary) || monthlySalary <= 0) {
+          renderEmptyState();
+          return;
+        }
+
+        if (hireDate < birthDate) {
+          els.validationAlert.classList.remove('hidden');
+          els.validationMessage.textContent = '加入目前公司日期不可早於出生年月日，請重新確認。';
+          els.emptyStateBanner.classList.add('hidden');
+          els.chartSection.classList.add('hidden');
+          els.tableSection.classList.add('hidden');
+          return;
+        }
+
+        // 驗證通過，切換顯示結果圖表與表格
+        els.validationAlert.classList.add('hidden');
+        els.emptyStateBanner.classList.add('hidden');
+        els.chartSection.classList.remove('hidden');
+        els.tableSection.classList.remove('hidden');
+
+        // A. 計算民國年次與法定全額請領年齡
+        const rocYear = birthDate.getFullYear() - 1911;
+        const fullAge = getFullPensionAge(rocYear);
+        const fullAgeDate = new Date(birthDate.getFullYear() + fullAge, birthDate.getMonth(), birthDate.getDate());
+
+        els.birthHelper.textContent = `換算：民國 ${rocYear} 年次（法定全額請領年齡 ${fullAge} 歲）`;
+        els.kpiFullAge.textContent = `${fullAge} 歲`;
+        els.kpiRocYear.textContent = `民國 ${rocYear} 年次`;
+        els.kpiRocYear.className = 'text-xs font-semibold text-blue-700 bg-blue-50 px-2.5 py-1 rounded-lg';
+        els.kpiFullAgeDate.textContent = `滿全額請領年齡日期：${formatDateStr(fullAgeDate)}（每提前 1 年減給 4%）`;
+
+        // B. 計算舊制退休金
+        const oldPension = calculateOldSystemPension(hireDate, monthlySalary);
+        if (oldPension.hasOldSeniority) {
+          els.oldSeniorityHelper.textContent = `2005/07/01 前舊制年資：${oldPension.rawText}（進位採計 ${oldPension.adoptedYears} 年）`;
+          els.kpiOldPensionAmount.textContent = `${formatCurrency(oldPension.totalAmount)} 元`;
+          els.kpiOldPensionDetail.textContent = `採計年資 ${oldPension.adoptedYears} 年 × 2 ＝ ${oldPension.units} 個基數（平均月薪 ${formatCurrency(monthlySalary)} 元）`;
+        } else {
+          els.oldSeniorityHelper.textContent = '到職日晚於 2005/07/01，無舊制保留年資（適用勞退新制）';
+          els.kpiOldPensionAmount.textContent = '0 元';
+          els.kpiOldPensionDetail.textContent = '2005/07/01 後到職適用勞退新制（個人退休金專戶）';
+        }
+
+        // C. 勞保平均月投保薪資（封頂 45,800 元）
+        const insuredSalary = Math.min(monthlySalary, 45800);
+        els.insuredSalaryHelper.innerHTML = monthlySalary > 45800
+          ? `勞保最高投保薪資上限：<span class="font-semibold text-navy-800">45,800 元</span>（已自動封頂，舊制無上限）`
+          : `勞保採計平均月投保薪資：<span class="font-semibold text-navy-800">${formatCurrency(insuredSalary)} 元</span>`;
+
+        // D. 試算 60～65 歲各年齡退休方案
+        const prevTotalMonths = prevYears * 12 + prevMonths;
+        const scenarios = [];
+
+        for (let retireAge = 60; retireAge <= 65; retireAge++) {
+          // 以滿該歲數生日當月底作為退休退保日
+          const retireDate = new Date(birthDate.getFullYear() + retireAge, birthDate.getMonth() + 1, 0);
+          const companyMonths = getLaborInsuranceMonths(hireDate, retireDate);
+          const totalMonths = companyMonths + prevTotalMonths;
+          const totalYearsFloat = totalMonths / 12;
+          const displayYears = Math.floor(totalMonths / 12);
+          const displayMonths = totalMonths % 12;
+
+          // 提前減給 / 延後增給比例（每差 1 年 4%，最多 ±20%）
+          const yearDiff = retireAge - fullAge;
+          const adjRate = Math.max(-0.20, Math.min(0.20, yearDiff * 0.04));
+
+          // 勞保老年年金 B 式月領金額
+          const basePension = insuredSalary * totalYearsFloat * 0.0155;
+          const monthlyPension = Math.round(basePension * (1 + adjRate));
+
+          // 領取至設定平均餘命年齡的總月數
+          const receiveMonths = Math.max(0, (targetAge - retireAge) * 12);
+          const noCpiTotal = monthlyPension * receiveMonths;
+          const withCpiTotal = simulateCpiAdjustedTotal(monthlyPension, receiveMonths, cpiRate);
+
+          scenarios.push({
+            retireAge,
+            retireDate,
+            displayYears,
+            displayMonths,
+            adjRate,
+            monthlyPension,
+            noCpiTotal,
+            withCpiTotal,
+            isBest: false
+          });
+        }
+
+        // E. 找出在設定平均餘命下「含 CPI 調整累計總額最高」之最佳 CP 值方案
+        let bestScenario = scenarios[0];
+        scenarios.forEach(sc => {
+          if (sc.withCpiTotal > bestScenario.withCpiTotal) {
+            bestScenario = sc;
+          }
+        });
+        bestScenario.isBest = true;
+
+        // 更新 KPI 3 卡片
+        els.kpiBestAge.textContent = `${bestScenario.retireAge} 歲退休`;
+        els.kpiBestMonthly.textContent = `月領 ${formatCurrency(bestScenario.monthlyPension)} 元起`;
+        els.kpiBestSummary.textContent = `領至 ${targetAge} 歲含通膨累計約 ${formatWan(bestScenario.withCpiTotal)}元（全方案最高）`;
+
+        // F. 渲染 60～65 歲比較表格
+        els.comparisonTableBody.innerHTML = scenarios.map(sc => {
+          const adjPct = (sc.adjRate * 100).toFixed(0);
+          let adjBadge = '';
+          if (sc.adjRate < 0) {
+            adjBadge = `<span class="inline-flex items-center px-2 py-0.5 rounded-md text-xs font-semibold bg-amber-50 text-amber-700 border border-amber-200/70">減給 ${Math.abs(adjPct)}%</span>`;
+          } else if (sc.adjRate > 0) {
+            adjBadge = `<span class="inline-flex items-center px-2 py-0.5 rounded-md text-xs font-semibold bg-blue-50 text-blue-700 border border-blue-200/70">增給 +${adjPct}%</span>`;
+          } else {
+            adjBadge = `<span class="inline-flex items-center px-2 py-0.5 rounded-md text-xs font-semibold bg-slate-100 text-slate-700">全額 0%</span>`;
+          }
+
+          const rowHighlight = sc.isBest
+            ? 'bg-emerald-50/70 hover:bg-emerald-50'
+            : 'hover:bg-slate-50/80';
+
+          return `
+            <tr class="${rowHighlight} transition-colors">
+              <td class="py-3.5 px-4 whitespace-nowrap font-bold text-navy-900">
+                <div class="flex items-center gap-2">
+                  <span>${sc.retireAge} 歲</span>
+                  ${sc.isBest ? '<span class="px-2 py-0.5 text-[11px] font-bold rounded-full bg-emerald-600 text-white shadow-xs">CP值最高</span>' : ''}
+                </div>
+              </td>
+              <td class="py-3.5 px-4 whitespace-nowrap text-slate-600 text-xs font-mono">${formatDateStr(sc.retireDate)}</td>
+              <td class="py-3.5 px-4 whitespace-nowrap text-slate-700">${sc.displayYears} 年 ${sc.displayMonths} 個月</td>
+              <td class="py-3.5 px-4 whitespace-nowrap">${adjBadge}</td>
+              <td class="py-3.5 px-4 whitespace-nowrap text-right font-bold text-navy-900 font-mono">${formatCurrency(sc.monthlyPension)} 元</td>
+              <td class="py-3.5 px-4 whitespace-nowrap text-right text-slate-600 font-mono">${formatCurrency(sc.noCpiTotal)} 元</td>
+              <td class="py-3.5 px-4 whitespace-nowrap text-right font-bold ${sc.isBest ? 'text-emerald-700' : 'text-slate-800'} font-mono">${formatCurrency(sc.withCpiTotal)} 元</td>
+            </tr>
+          `;
+        }).join('');
+
+        // G. 繪製原生 SVG 折線圖
+        renderSvgChart(scenarios, targetAge, cpiRate);
+      }
+
+      // ==========================================
+      // 7. 快捷按鈕與事件監聽綁定
+      // ==========================================
+      function clearAllInputs() {
+        els.birthDate.value = '';
+        els.hireDate.value = '';
+        els.monthlySalary.value = '';
+        els.prevYears.value = '';
+        els.prevMonths.value = '';
+        els.cpiRate.value = 2.0;
+        els.lifeExpectancy.value = 83;
+        recalculateAll();
+      }
+
+      function fillExampleInputs() {
+        els.birthDate.value = '1971-10-31';
+        els.hireDate.value = '1998-09-23';
+        els.monthlySalary.value = 140000;
+        els.prevYears.value = 1;
+        els.prevMonths.value = 0;
+        els.cpiRate.value = 2.0;
+        els.lifeExpectancy.value = 83;
+        recalculateAll();
+      }
+
+      // 綁定輸入欄位即時監聽
+      ['input', 'change'].forEach(evtName => {
+        els.birthDate.addEventListener(evtName, recalculateAll);
+        els.hireDate.addEventListener(evtName, recalculateAll);
+        els.monthlySalary.addEventListener(evtName, recalculateAll);
+        els.prevYears.addEventListener(evtName, recalculateAll);
+        els.prevMonths.addEventListener(evtName, recalculateAll);
+        els.cpiRate.addEventListener(evtName, recalculateAll);
+        els.lifeExpectancy.addEventListener(evtName, recalculateAll);
+      });
+
+      els.clearAllBtn.addEventListener('click', clearAllInputs);
+      els.fillExampleBtn.addEventListener('click', fillExampleInputs);
+      els.emptyStateFillBtn.addEventListener('click', fillExampleInputs);
+      els.printBtn.addEventListener('click', () => window.print());
+
+      // 安全啟動初始化
+      if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', recalculateAll);
+      } else {
+        recalculateAll();
+      }
+    })();
+  </script>
+</body>
+</html>
